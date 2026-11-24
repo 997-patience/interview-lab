@@ -1,0 +1,24 @@
+# Local IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Dependencies and generated files
+node_modules/
+dist/
+target/
+__pycache__/
+*.pyc
+
+# Local data, logs and secrets
+data/
+*.mv.db
+*.trace.db
+*.log
+.env
+.env.*
+!.env.example
+.interview-lab/
+model-settings.json
