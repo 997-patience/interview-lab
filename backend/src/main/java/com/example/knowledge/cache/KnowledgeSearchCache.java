@@ -3,6 +3,7 @@ package com.example.knowledge.cache;
 import com.example.knowledge.pojo.KnowledgeSource;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -25,18 +26,14 @@ import java.util.function.Supplier;
 public class KnowledgeSearchCache {
     private static final Duration TTL = Duration.ofMinutes(10);
 
-    private final StringRedisTemplate redis;
-    private final ObjectMapper json;
-    private final boolean enabled;
+    @Autowired
+    private StringRedisTemplate redis;
+    @Autowired
+    private ObjectMapper json;
+    @Value("${app.redis-enabled:false}")
+    private boolean enabled;
     private final AtomicLong revision = new AtomicLong();
     private final String instanceId = UUID.randomUUID().toString();
-
-    public KnowledgeSearchCache(StringRedisTemplate redis, ObjectMapper json,
-                                @Value("${app.redis-enabled:false}") boolean enabled) {
-        this.redis = redis;
-        this.json = json;
-        this.enabled = enabled;
-    }
 
     public List<KnowledgeSource> getOrLoad(String query, Supplier<List<KnowledgeSource>> load) {
         if (!enabled) {

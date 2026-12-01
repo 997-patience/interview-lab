@@ -7,6 +7,7 @@ import com.example.knowledge.pojo.KnowledgeSource;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,13 +21,10 @@ public class ConversationService {
     private static final String DEFAULT_TITLE = "新练习";
     private static final int HISTORY_LIMIT = 6;
 
-    private final ConversationMapper conversations;
-    private final ObjectMapper json;
-
-    public ConversationService(ConversationMapper conversations, ObjectMapper json) {
-        this.conversations = conversations;
-        this.json = json;
-    }
+    @Autowired
+    private ConversationMapper conversations;
+    @Autowired
+    private ObjectMapper json;
 
     public List<ConversationSummary> list() {
         return conversations.findAll();

@@ -1,6 +1,7 @@
 package com.example.knowledge.mapper;
 
 import com.example.knowledge.pojo.ConversationSummary;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -14,11 +15,8 @@ public class ConversationMapper {
             new ConversationSummary(row.getLong("id"), row.getString("title"),
                     row.getTimestamp("created_at").toInstant().toString());
 
-    private final JdbcTemplate db;
-
-    public ConversationMapper(JdbcTemplate db) {
-        this.db = db;
-    }
+    @Autowired
+    private JdbcTemplate db;
 
     public record MessageRow(long id, String role, String content, String sources, String createdAt) {
     }

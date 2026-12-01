@@ -5,6 +5,7 @@ import com.example.knowledge.pojo.ModelSettingsView;
 import com.example.knowledge.service.ModelSettingsService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,7 @@ public class ModelSettingsController {
     private final ModelSettingsService settings;
     private final Set<String> allowedOrigins;
 
+    @Autowired
     ModelSettingsController(ModelSettingsService settings,
                             @Value("${app.model-settings-allowed-origins:http://127.0.0.1:5173,http://localhost:5173}") String allowedOrigins) {
         this.settings = settings;

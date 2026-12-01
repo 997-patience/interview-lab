@@ -9,6 +9,7 @@ import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.retry.support.RetryTemplate;
@@ -42,6 +43,7 @@ public class ModelSettingsService {
     private record Active(SavedSettings settings, String key, ChatModel model) {
     }
 
+    @Autowired
     public ModelSettingsService(ObjectMapper mapper, ObjectProvider<ChatModel> models,
                          @Value("${app.model-settings-path:${user.home}/.interview-lab/model-settings.json}") String path,
                          @Value("${spring.ai.openai.base-url:https://api.openai.com}") String baseUrl,

@@ -3,6 +3,7 @@ package com.example.knowledge.service;
 import com.example.knowledge.cache.KnowledgeSearchCache;
 import com.example.knowledge.mapper.DocumentMapper;
 import com.example.knowledge.pojo.KnowledgeSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -17,13 +18,10 @@ public class KnowledgeSearchService {
     private static final Pattern WORDS = Pattern.compile("[a-z0-9_+#.]+|[\\p{IsHan}]+", Pattern.CASE_INSENSITIVE);
     private static final Pattern HAN_WORD = Pattern.compile("[\\p{IsHan}]+");
 
-    private final DocumentMapper documents;
-    private final KnowledgeSearchCache cache;
-
-    public KnowledgeSearchService(DocumentMapper documents, KnowledgeSearchCache cache) {
-        this.documents = documents;
-        this.cache = cache;
-    }
+    @Autowired
+    private DocumentMapper documents;
+    @Autowired
+    private KnowledgeSearchCache cache;
 
     public List<KnowledgeSource> search(String question) {
         return cache.getOrLoad(question, () -> rankChunks(terms(question)));

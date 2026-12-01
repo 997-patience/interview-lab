@@ -2,6 +2,7 @@ package com.example.knowledge.mapper;
 
 import com.example.knowledge.pojo.DocumentChunk;
 import com.example.knowledge.pojo.DocumentSummary;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -21,11 +22,8 @@ public class DocumentMapper {
             row.getLong("id"), row.getString("name"), row.getLong("size"), row.getInt("chunk_count"),
             row.getTimestamp("created_at").toInstant().toString());
 
-    private final JdbcTemplate db;
-
-    public DocumentMapper(JdbcTemplate db) {
-        this.db = db;
-    }
+    @Autowired
+    private JdbcTemplate db;
 
     public List<DocumentSummary> findAll() {
         return db.query(SUMMARIES + GROUP_BY_DOCUMENT + " ORDER BY d.id DESC", SUMMARY_ROW);

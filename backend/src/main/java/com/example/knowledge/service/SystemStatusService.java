@@ -3,24 +3,21 @@ package com.example.knowledge.service;
 import com.example.knowledge.cache.KnowledgeSearchCache;
 import com.example.knowledge.mapper.ConversationMapper;
 import com.example.knowledge.mapper.DocumentMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
 
 @Service
 public class SystemStatusService {
-    private final DocumentMapper documents;
-    private final ConversationMapper conversations;
-    private final KnowledgeSearchCache cache;
-    private final ModelSettingsService modelSettings;
-
-    public SystemStatusService(DocumentMapper documents, ConversationMapper conversations,
-                               KnowledgeSearchCache cache, ModelSettingsService modelSettings) {
-        this.documents = documents;
-        this.conversations = conversations;
-        this.cache = cache;
-        this.modelSettings = modelSettings;
-    }
+    @Autowired
+    private DocumentMapper documents;
+    @Autowired
+    private ConversationMapper conversations;
+    @Autowired
+    private KnowledgeSearchCache cache;
+    @Autowired
+    private ModelSettingsService modelSettings;
 
     public Map<String, String> health() {
         return Map.of("status", "ok", "mode", mode(), "redis", cache.status());

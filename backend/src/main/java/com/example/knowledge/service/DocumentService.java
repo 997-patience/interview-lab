@@ -5,6 +5,7 @@ import com.example.knowledge.mapper.DocumentMapper;
 import com.example.knowledge.pojo.DocumentSummary;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,13 +21,10 @@ import java.util.Objects;
 
 @Service
 public class DocumentService {
-    private final DocumentMapper documents;
-    private final KnowledgeSearchCache cache;
-
-    public DocumentService(DocumentMapper documents, KnowledgeSearchCache cache) {
-        this.documents = documents;
-        this.cache = cache;
-    }
+    @Autowired
+    private DocumentMapper documents;
+    @Autowired
+    private KnowledgeSearchCache cache;
 
     public List<DocumentSummary> list() {
         return documents.findAll();

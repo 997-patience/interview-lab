@@ -7,6 +7,7 @@ import com.example.knowledge.pojo.ConversationSummary;
 import com.example.knowledge.service.ConversationService;
 import com.example.knowledge.service.PracticeService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,13 +22,10 @@ import java.util.Objects;
 @RestController
 @RequestMapping("/api")
 public class PracticeController {
-    private final ConversationService conversations;
-    private final PracticeService practice;
-
-    public PracticeController(ConversationService conversations, PracticeService practice) {
-        this.conversations = conversations;
-        this.practice = practice;
-    }
+    @Autowired
+    private ConversationService conversations;
+    @Autowired
+    private PracticeService practice;
 
     @GetMapping("/conversations")
     public List<ConversationSummary> listConversations() {

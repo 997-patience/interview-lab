@@ -2,6 +2,7 @@ package com.example.knowledge.controller;
 
 import com.example.knowledge.pojo.DocumentSummary;
 import com.example.knowledge.service.DocumentService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,11 +19,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/documents")
 public class DocumentController {
-    private final DocumentService documents;
-
-    public DocumentController(DocumentService documents) {
-        this.documents = documents;
-    }
+    @Autowired
+    private DocumentService documents;
 
     @GetMapping
     public List<DocumentSummary> list() {

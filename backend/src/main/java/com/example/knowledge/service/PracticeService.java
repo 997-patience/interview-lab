@@ -6,6 +6,7 @@ import com.example.knowledge.pojo.ChatResponse;
 import com.example.knowledge.pojo.KnowledgeSource;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,18 +16,14 @@ import java.util.Objects;
 
 @Service
 public class PracticeService {
-    private final ConversationService conversations;
-    private final KnowledgeSearchService search;
-    private final ModelSettingsService modelSettings;
-    private final InterviewFeedbackClient feedback;
-
-    public PracticeService(ConversationService conversations, KnowledgeSearchService search,
-                           ModelSettingsService modelSettings, InterviewFeedbackClient feedback) {
-        this.conversations = conversations;
-        this.search = search;
-        this.modelSettings = modelSettings;
-        this.feedback = feedback;
-    }
+    @Autowired
+    private ConversationService conversations;
+    @Autowired
+    private KnowledgeSearchService search;
+    @Autowired
+    private ModelSettingsService modelSettings;
+    @Autowired
+    private InterviewFeedbackClient feedback;
 
     public ChatResponse review(ChatRequest request) throws JsonProcessingException {
         String question = Objects.toString(request.question(), "").strip();

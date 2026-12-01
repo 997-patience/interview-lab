@@ -12,6 +12,7 @@ import io.modelcontextprotocol.client.transport.StdioClientTransport;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +34,7 @@ public class McpQuestionService {
     private final boolean enabled;
     private final String jar;
 
+    @Autowired
     public McpQuestionService(
             ObjectMapper mapper,
             @Value("${MCP_ENABLED:false}") boolean enabled,
