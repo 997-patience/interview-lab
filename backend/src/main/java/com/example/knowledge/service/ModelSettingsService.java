@@ -1,4 +1,6 @@
-package com.example.knowledge;
+package com.example.knowledge.service;
+
+import com.example.knowledge.pojo.ModelSettingsView;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.jna.platform.win32.Crypt32Util;
@@ -37,12 +39,10 @@ public class ModelSettingsService {
 
     record SavedSettings(String baseUrl, String model, boolean enabled, String protectedKey, String protection) {
     }
-    public record ModelSettingsView(String baseUrl, String model, boolean enabled, boolean hasApiKey) {
-    }
     private record Active(SavedSettings settings, String key, ChatModel model) {
     }
 
-    ModelSettingsService(ObjectMapper mapper, ObjectProvider<ChatModel> models,
+    public ModelSettingsService(ObjectMapper mapper, ObjectProvider<ChatModel> models,
                          @Value("${app.model-settings-path:${user.home}/.interview-lab/model-settings.json}") String path,
                          @Value("${spring.ai.openai.base-url:https://api.openai.com}") String baseUrl,
                          @Value("${spring.ai.openai.chat.options.model:gpt-4o-mini}") String model,
@@ -67,7 +67,7 @@ public class ModelSettingsService {
         }
     }
 
-    ChatModel currentModel() {
+    public ChatModel currentModel() {
         Active snapshot = active;
         return snapshot == null ? environmentModel : snapshot.model();
     }

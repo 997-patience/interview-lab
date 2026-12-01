@@ -44,6 +44,12 @@ class PracticeFlowTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
         long id = conversation.get("id").asLong();
+        mvc.perform(get("/api/dashboard"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documents").value(1))
+                .andExpect(jsonPath("$.chunks").value(1))
+                .andExpect(jsonPath("$.conversations").value(1))
+                .andExpect(jsonPath("$.messages").value(0));
         String question = json.writeValueAsString(java.util.Map.of(
                 "conversationId", id, "question", "HashMap 是否线程安全？我的回答是安全的，请点评"));
         JsonNode answer = json.readTree(mvc.perform(post("/api/chat")
@@ -55,7 +61,11 @@ class PracticeFlowTest {
         assertThat(answer.get("answer").asText()).contains("不是对你回答的智能评价");
         mvc.perform(get("/api/conversations/{id}/messages", id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].role").value("user"))
+                .andExpect(jsonPath("$[1].role").value("assistant"))
+                .andExpect(jsonPath("$[1].sources[0].documentId").value(document.get("id").asInt()))
+                .andExpect(jsonPath("$[1].sources[0].chunk").value(1));
         mvc.perform(delete("/api/documents/{id}", document.get("id").asLong()))
                 .andExpect(status().isOk());
         mvc.perform(post("/api/chat").contentType(MediaType.APPLICATION_JSON).content(question))

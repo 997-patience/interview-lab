@@ -1,6 +1,8 @@
 package com.example.knowledge;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -17,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -44,12 +47,26 @@ class ModelFlowTest {
         var file = new MockMultipartFile("file", "java.md", "text/markdown",
                 "HashMap 非线程安全。".getBytes(StandardCharsets.UTF_8));
         mvc.perform(multipart("/api/documents").file(file)).andExpect(status().isOk());
-        mvc.perform(post("/api/chat").contentType(MediaType.APPLICATION_JSON)
+        var firstTurn = mvc.perform(post("/api/chat").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"question\":\"HashMap 是否线程安全\",\"searchQuery\":\"HashMap\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mode").value("ai"))
                 .andExpect(jsonPath("$.answer").value("模拟点评：HashMap 非线程安全。[1]"))
-                .andExpect(jsonPath("$.sources[0].documentName").value("java.md"));
-        verify(model).call(any(Prompt.class));
+                .andExpect(jsonPath("$.sources[0].documentName").value("java.md"))
+                .andReturn();
+        long conversationId = JsonPath.parse(firstTurn.getResponse().getContentAsString())
+                .read("$.conversationId", Long.class);
+
+        mvc.perform(post("/api/chat").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"conversationId":%d,"question":"如何保护 HashMap？","searchQuery":"HashMap"}
+                                """.formatted(conversationId)))
+                .andExpect(status().isOk());
+
+        var prompts = ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(2)).call(prompts.capture());
+        assertThat(prompts.getValue().getUserMessage().getText())
+                .contains("[1] HashMap 非线程安全。", "user: HashMap 是否线程安全",
+                        "assistant: 模拟点评：HashMap 非线程安全。[1]", "本次练习：如何保护 HashMap？");
     }
 }

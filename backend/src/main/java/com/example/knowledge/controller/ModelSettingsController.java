@@ -1,4 +1,8 @@
-package com.example.knowledge;
+package com.example.knowledge.controller;
+
+import com.example.knowledge.pojo.ModelSettingsRequest;
+import com.example.knowledge.pojo.ModelSettingsView;
+import com.example.knowledge.service.ModelSettingsService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,23 +29,20 @@ public class ModelSettingsController {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    record UpdateRequest(String baseUrl, String model, String apiKey, boolean enabled) {
-    }
-
     @GetMapping
-    public ModelSettingsService.ModelSettingsView get(HttpServletRequest request) {
+    public ModelSettingsView get(HttpServletRequest request) {
         requireLocalRequest(request);
         return settings.view();
     }
 
     @PutMapping
-    public ModelSettingsService.ModelSettingsView update(HttpServletRequest request, @RequestBody UpdateRequest body) {
+    public ModelSettingsView update(HttpServletRequest request, @RequestBody ModelSettingsRequest body) {
         requireLocalRequest(request);
         return settings.save(body.baseUrl(), body.model(), body.apiKey(), body.enabled());
     }
 
     @DeleteMapping
-    public ModelSettingsService.ModelSettingsView delete(HttpServletRequest request) {
+    public ModelSettingsView delete(HttpServletRequest request) {
         requireLocalRequest(request);
         return settings.clear();
     }

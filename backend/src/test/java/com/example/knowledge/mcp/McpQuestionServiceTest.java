@@ -1,4 +1,4 @@
-package com.example.knowledge;
+package com.example.knowledge.mcp;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -8,16 +8,16 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class McpQuestionsControllerTest {
+class McpQuestionServiceTest {
 
     @TempDir
     Path directory;
 
     @Test
     void disabledDoesNotRequireServerJar() {
-        var endpoint = new McpQuestionsController(
+        var service = new McpQuestionService(
                 new ObjectMapper(), false, directory.resolve("missing.jar").toString());
-        var response = endpoint.questions("Redis");
+        var response = service.search("Redis");
         assertFalse(response.enabled());
         assertFalse(response.available());
         assertTrue(response.questions().isEmpty());
@@ -25,9 +25,9 @@ class McpQuestionsControllerTest {
 
     @Test
     void missingJarIsReportedWithoutBreakingApplication() {
-        var endpoint = new McpQuestionsController(
+        var service = new McpQuestionService(
                 new ObjectMapper(), true, directory.resolve("missing.jar").toString());
-        var response = endpoint.questions("Redis");
+        var response = service.search("Redis");
         assertTrue(response.enabled());
         assertFalse(response.available());
         assertTrue(response.message().contains("找不到"));

@@ -1,5 +1,8 @@
 package com.example.knowledge;
 
+import com.example.knowledge.pojo.ModelSettingsRequest;
+import com.example.knowledge.service.ModelSettingsService;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
@@ -72,7 +75,7 @@ class ModelSettingsFlowTest {
         server.start();
         try {
             String url = "http://127.0.0.1:" + server.getAddress().getPort();
-            String payload = mapper.writeValueAsString(new ModelSettingsController.UpdateRequest(url, "local-test", key, true));
+            String payload = mapper.writeValueAsString(new ModelSettingsRequest(url, "local-test", key, true));
             mvc.perform(put("/api/settings/model").header("Host", "127.0.0.1:8080")
                             .header("Origin", "http://127.0.0.1:5173").contentType(MediaType.APPLICATION_JSON).content(payload))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.hasApiKey").value(true))
@@ -96,7 +99,7 @@ class ModelSettingsFlowTest {
                     "https://api.openai.com", "gpt-4o-mini", "unused");
             assertTrue(reloaded.view().hasApiKey());
             assertNotNull(reloaded.currentModel());
-            String changedAddress = mapper.writeValueAsString(new ModelSettingsController.UpdateRequest("https://different.example", "model", "", true));
+            String changedAddress = mapper.writeValueAsString(new ModelSettingsRequest("https://different.example", "model", "", true));
             mvc.perform(put("/api/settings/model").header("Host", "localhost:8080")
                             .contentType(MediaType.APPLICATION_JSON).content(changedAddress))
                     .andExpect(status().isBadRequest());
@@ -113,7 +116,7 @@ class ModelSettingsFlowTest {
                     .andExpect(status().isOk()).andExpect(jsonPath("$.hasApiKey").value(false));
             assertFalse(Files.exists(SETTINGS));
             mvc.perform(get("/api/health")).andExpect(jsonPath("$.mode").value("demo"));
-            String disabled = mapper.writeValueAsString(new ModelSettingsController.UpdateRequest(
+            String disabled = mapper.writeValueAsString(new ModelSettingsRequest(
                     "https://api.openai.com", "gpt-4o-mini", "", false));
             mvc.perform(put("/api/settings/model").header("Host", "localhost:8080")
                             .contentType(MediaType.APPLICATION_JSON).content(disabled))
