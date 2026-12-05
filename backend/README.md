@@ -96,16 +96,16 @@ $env:MCP_SERVER_JAR=(Resolve-Path '../interview-mcp-server/target/interview-mcp-
 
 | 包 | 职责 |
 | --- | --- |
-| `controller` | 接收资料、练习、系统状态、模型设置和 MCP 选题请求 |
-| `service` | 资料切分、练习流程、检索排序、会话保存和模型设置 |
-| `mapper` | 通过 `JdbcTemplate` 查询和写入资料、片段、会话及消息 |
+| `controller` | 接收资料、会话、练习、系统状态、模型设置和 MCP 选题请求 |
+| `service / service.impl` | 资料切分、练习流程、检索排序、会话保存和模型设置 |
+| `mapper` | 使用 MyBatis 注解 Mapper 查询和写入资料、片段、会话及消息 |
 | `pojo` | 请求、响应及业务数据对象 |
 | `ai` | 组装面试点评 Prompt，通过 Spring AI 调用模型 |
 | `cache` | 读写 Redis 检索缓存，文档变更提交后更新缓存版本 |
-| `mcp` | 启动本地 MCP 服务，发现并调用示例题工具 |
+| `service.impl.McpQuestionServiceimpl` | 启动本地 MCP 服务，发现并调用示例题工具 |
 | `exception` | 将应用异常转换为 HTTP 错误响应 |
 
-读练习链路可以从 `PracticeController.chat()` 进入 `PracticeService.review()`，然后分别看 `KnowledgeSearchService` 如何检索、`InterviewFeedbackClient` 如何生成反馈，以及 `ConversationService` 如何保存本轮对话。
+读练习链路可以从 `PracticeController.chat()` 进入 `PracticeServiceimpl.review()`，然后分别看 `KnowledgeSearchServiceimpl` 如何检索、`InterviewFeedbackClient` 如何生成反馈，以及 `ConversationServiceimpl` 如何保存本轮对话。
 
 ## 验证
 

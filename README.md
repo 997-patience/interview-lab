@@ -10,11 +10,23 @@
 - **模型设置**：在网页配置服务地址、模型名称和 API Key；保存后用于后续练习，已保存的密钥不会回显。
 - **MCP 示例题**：可选启动本地 MCP 只读服务，按关键词查询 5 道固定示例题并填入练习页面。
 
+## 前后端联调
+
+浏览器上传示例 Markdown，随后从独立 MCP 服务查询 Redis 面试题。提交回答后，页面显示点评、引用的资料片段和已保存的练习记录。截图中的点评由本地模拟模型返回。
+
+### 模拟面试与参考资料
+
+![提交 Redis 面试练习后显示点评、历史记录和引用资料](docs/images/practice-review.png)
+
+### MCP 示例题查询
+
+![通过独立 MCP 服务查询 Redis 示例面试题](docs/images/mcp-question-picker.png)
+
 ## 项目结构
 
 ```text
 frontend/              Vue 3 + Vite 前端
-backend/               Spring Boot、Spring AI 和 LangChain4j 后端
+backend/               Spring Boot、MyBatis、Spring AI 和 LangChain4j 后端
 interview-mcp-server/  本地 MCP stdio 示例题服务
 ```
 

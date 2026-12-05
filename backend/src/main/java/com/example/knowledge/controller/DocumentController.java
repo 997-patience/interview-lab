@@ -19,22 +19,23 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/documents")
 public class DocumentController {
+
     @Autowired
-    private DocumentService documents;
+    private DocumentService documentService;
 
     @GetMapping
     public List<DocumentSummary> list() {
-        return documents.list();
+        return documentService.list();
     }
 
     @PostMapping
     public DocumentSummary upload(@RequestParam("file") MultipartFile file) throws IOException {
-        return documents.upload(file.getOriginalFilename(), file.getSize(), file.getBytes());
+        return documentService.upload(file.getOriginalFilename(), file.getSize(), file.getBytes());
     }
 
     @DeleteMapping("/{id}")
     public Map<String, Boolean> delete(@PathVariable long id) {
-        documents.delete(id);
+        documentService.delete(id);
         return Map.of("deleted", true);
     }
 }

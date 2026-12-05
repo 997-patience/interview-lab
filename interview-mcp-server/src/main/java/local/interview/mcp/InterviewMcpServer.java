@@ -6,6 +6,7 @@ import io.modelcontextprotocol.server.transport.StdioServerTransportProvider;
 import io.modelcontextprotocol.spec.McpSchema;
 import local.interview.mcp.repository.QuestionCatalog;
 import local.interview.mcp.service.QuestionService;
+import local.interview.mcp.service.impl.QuestionServiceimpl;
 import local.interview.mcp.tool.QuestionTools;
 import local.interview.mcp.transport.CloseAwareInputStream;
 
@@ -13,7 +14,7 @@ import local.interview.mcp.transport.CloseAwareInputStream;
 public final class InterviewMcpServer {
     public static void main(String[] args) throws InterruptedException {
         var json = new ObjectMapper();
-        var questions = new QuestionService(QuestionCatalog.questions());
+        QuestionService questions = new QuestionServiceimpl(QuestionCatalog.questions());
         var tools = new QuestionTools(questions, json);
 
         // 标准输出只写 MCP 消息，运行日志由 slf4j-simple 写入标准错误。

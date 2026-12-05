@@ -44,6 +44,16 @@ class PracticeFlowTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
         long id = conversation.get("id").asLong();
+        assertThat(document.path("createdAt").asText()).endsWith("Z");
+        assertThat(conversation.path("createdAt").asText()).endsWith("Z");
+        mvc.perform(get("/api/documents"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(document.get("id").asInt()))
+                .andExpect(jsonPath("$[0].createdAt").value(document.get("createdAt").asText()));
+        mvc.perform(get("/api/conversations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(conversation.get("id").asInt()))
+                .andExpect(jsonPath("$[0].createdAt").value(conversation.get("createdAt").asText()));
         mvc.perform(get("/api/dashboard"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.documents").value(1))

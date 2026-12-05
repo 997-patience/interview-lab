@@ -1,75 +1,95 @@
 package com.example.knowledge.mapper;
 
+import com.example.knowledge.mapper.typehandler.IsoTimestampTypeHandler;
+import com.example.knowledge.pojo.Conversation;
 import com.example.knowledge.pojo.ConversationSummary;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.stereotype.Repository;
+import org.apache.ibatis.annotations.Arg;
+import org.apache.ibatis.annotations.ConstructorArgs;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
-import java.util.Objects;
 
-@Repository
-public class ConversationMapper {
-    private static final RowMapper<ConversationSummary> CONVERSATION_ROW = (row, index) ->
-            new ConversationSummary(row.getLong("id"), row.getString("title"),
-                    row.getTimestamp("created_at").toInstant().toString());
+@Mapper
+public interface ConversationMapper {
 
-    @Autowired
-    private JdbcTemplate db;
-
-    public record MessageRow(long id, String role, String content, String sources, String createdAt) {
+    record MessageRow(long id, String role, String content, String sources, String createdAt) {
     }
 
-    public List<ConversationSummary> findAll() {
-        return db.query("SELECT id, title, created_at FROM conversations ORDER BY id DESC", CONVERSATION_ROW);
+    record MessageText(String role, String content) {
     }
 
-    public ConversationSummary findById(long id) {
-        return db.queryForObject("SELECT id, title, created_at FROM conversations WHERE id = ?",
-                CONVERSATION_ROW, id);
-    }
+    @Select("select id, title, created_at from conversations order by id desc")
+    @Results(id = "conversationSummary")
+    @ConstructorArgs({
+            @Arg(column = "id", javaType = long.class, id = true),
+            @Arg(column = "title", javaType = String.class),
+            @Arg(column = "created_at", javaType = String.class, typeHandler = IsoTimestampTypeHandler.class)
+    })
+    List<ConversationSummary> findAll();
 
-    public long insert(String title) {
-        return GeneratedKeyInsert.execute(db, "INSERT INTO conversations(title) VALUES (?)", title);
-    }
+    @Select("select id, title, created_at from conversations where id = #{id}")
+    @ResultMap("conversationSummary")
+    ConversationSummary findById(@Param("id") long id);
 
-    public boolean exists(long id) {
-        return Objects.requireNonNull(db.queryForObject(
-                "SELECT COUNT(*) FROM conversations WHERE id = ?", Integer.class, id)) > 0;
-    }
+    /** 回填新建会话的编号。 */
+    @Insert("insert into conversations(title) values(#{title})")
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
+    int insert(Conversation conversation);
 
-    public List<MessageRow> findMessages(long id) {
-        return db.query("""
-                SELECT id, role, content, sources, created_at
-                FROM messages WHERE conversation_id = ? ORDER BY id
-                """, (row, index) -> new MessageRow(
-                row.getLong("id"), row.getString("role"), row.getString("content"), row.getString("sources"),
-                row.getTimestamp("created_at").toInstant().toString()), id);
-    }
+    @Select("select count(*) > 0 from conversations where id = #{id}")
+    boolean exists(@Param("id") long id);
 
-    public List<String> findRecentMessageTexts(long id, int limit) {
-        return db.query("""
-                SELECT role, content FROM (
-                    SELECT id, role, content FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT ?
-                ) recent_messages ORDER BY id
-                """, (row, index) -> row.getString("role") + ": " + row.getString("content"), id, limit);
-    }
+    @Select("""
+            select id, role, content, sources, created_at
+            from messages where conversation_id = #{id} order by id
+            """)
+    @ConstructorArgs({
+            @Arg(column = "id", javaType = long.class, id = true),
+            @Arg(column = "role", javaType = String.class),
+            @Arg(column = "content", javaType = String.class),
+            @Arg(column = "sources", javaType = String.class),
+            @Arg(column = "created_at", javaType = String.class, typeHandler = IsoTimestampTypeHandler.class)
+    })
+    List<MessageRow> findMessages(@Param("id") long id);
 
-    public void insertMessage(long id, String role, String content, String sources) {
-        db.update("INSERT INTO messages(conversation_id, role, content, sources) VALUES (?, ?, ?, ?)",
-                id, role, content, sources);
-    }
+    /** 截取最新的消息，再按原来的对话顺序返回。 */
+    @Select("""
+            select role, content from (
+                select id, role, content from messages
+                where conversation_id = #{id} order by id desc limit #{limit}
+            ) recent_messages order by id
+            """)
+    @ConstructorArgs({
+            @Arg(column = "role", javaType = String.class),
+            @Arg(column = "content", javaType = String.class)
+    })
+    List<MessageText> findRecentMessages(@Param("id") long id, @Param("limit") int limit);
 
-    public void replaceTitle(long id, String oldTitle, String newTitle) {
-        db.update("UPDATE conversations SET title = ? WHERE id = ? AND title = ?", newTitle, id, oldTitle);
-    }
+    @Insert("""
+            insert into messages(conversation_id, role, content, sources)
+            values(#{id}, #{role}, #{content}, #{sources})
+            """)
+    void insertMessage(@Param("id") long id,
+                       @Param("role") String role,
+                       @Param("content") String content,
+                       @Param("sources") String sources);
 
-    public long countConversations() {
-        return Objects.requireNonNull(db.queryForObject("SELECT COUNT(*) FROM conversations", Long.class));
-    }
+    /** 只有会话仍使用指定标题时，才替换该标题。 */
+    @Update("update conversations set title = #{newTitle} where id = #{id} and title = #{oldTitle}")
+    void replaceTitle(@Param("id") long id,
+                      @Param("oldTitle") String oldTitle,
+                      @Param("newTitle") String newTitle);
 
-    public long countMessages() {
-        return Objects.requireNonNull(db.queryForObject("SELECT COUNT(*) FROM messages", Long.class));
-    }
+    @Select("select count(*) from conversations")
+    long countConversations();
+
+    @Select("select count(*) from messages")
+    long countMessages();
 }

@@ -11,16 +11,17 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 public class SystemController {
+
     @Autowired
-    private SystemStatusService status;
+    private SystemStatusService systemStatusService;
 
     @GetMapping("/health")
     public Map<String, String> health() {
-        return status.health();
+        return systemStatusService.health();
     }
 
     @GetMapping("/dashboard")
     public Map<String, Object> dashboard() {
-        return status.dashboard();
+        return systemStatusService.dashboard();
     }
 }

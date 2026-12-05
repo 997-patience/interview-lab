@@ -16,7 +16,7 @@
 | 包 | 职责 |
 | --- | --- |
 | `tool` | 定义 MCP 工具及参数，将查询结果转换为协议响应 |
-| `service` | 按关键词筛选题目，或按 ID 查找题目 |
+| `service / service.impl` | 定义查题接口，实现关键词筛选和按 ID 查询 |
 | `repository` | 保存内置示例题 |
 | `pojo` | 定义题目数据 |
 | `transport` | 监听标准输入结束，配合关闭 stdio 服务 |

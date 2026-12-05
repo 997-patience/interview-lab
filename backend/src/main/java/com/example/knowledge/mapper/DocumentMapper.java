@@ -1,64 +1,76 @@
 package com.example.knowledge.mapper;
 
+import com.example.knowledge.mapper.typehandler.IsoTimestampTypeHandler;
 import com.example.knowledge.pojo.DocumentChunk;
+import com.example.knowledge.pojo.DocumentEntry;
 import com.example.knowledge.pojo.DocumentSummary;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.stereotype.Repository;
+import org.apache.ibatis.annotations.Arg;
+import org.apache.ibatis.annotations.ConstructorArgs;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
-import java.util.Objects;
 
-@Repository
-public class DocumentMapper {
-    private static final String SUMMARIES = """
-            SELECT d.id, d.name, d.size, d.created_at, COUNT(c.id) AS chunk_count
-            FROM documents d LEFT JOIN chunks c ON c.document_id = d.id
+@Mapper
+public interface DocumentMapper {
+
+    String DOCUMENT_SUMMARY = """
+            select d.id, d.name, d.size, d.created_at, count(c.id) as chunk_count
+            from documents d left join chunks c on c.document_id = d.id
             """;
-    private static final String GROUP_BY_DOCUMENT = " GROUP BY d.id, d.name, d.size, d.created_at";
+    String GROUP_BY_DOCUMENT = " group by d.id, d.name, d.size, d.created_at";
 
-    private static final RowMapper<DocumentSummary> SUMMARY_ROW = (row, index) -> new DocumentSummary(
-            row.getLong("id"), row.getString("name"), row.getLong("size"), row.getInt("chunk_count"),
-            row.getTimestamp("created_at").toInstant().toString());
+    /** 查询资料列表，同时统计每份资料的片段数。 */
+    @Select(DOCUMENT_SUMMARY + GROUP_BY_DOCUMENT + " order by d.id desc")
+    @Results(id = "documentSummary")
+    @ConstructorArgs({
+            @Arg(column = "id", javaType = long.class, id = true),
+            @Arg(column = "name", javaType = String.class),
+            @Arg(column = "size", javaType = long.class),
+            @Arg(column = "chunk_count", javaType = int.class),
+            @Arg(column = "created_at", javaType = String.class, typeHandler = IsoTimestampTypeHandler.class)
+    })
+    List<DocumentSummary> findAll();
 
-    @Autowired
-    private JdbcTemplate db;
+    @Select(DOCUMENT_SUMMARY + " where d.id = #{id}" + GROUP_BY_DOCUMENT)
+    @ResultMap("documentSummary")
+    DocumentSummary findById(@Param("id") long id);
 
-    public List<DocumentSummary> findAll() {
-        return db.query(SUMMARIES + GROUP_BY_DOCUMENT + " ORDER BY d.id DESC", SUMMARY_ROW);
-    }
+    /** 回填数据库生成的资料 ID，供片段插入时关联。 */
+    @Insert("insert into documents(name, size) values(#{name}, #{size})")
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
+    int insert(DocumentEntry document);
 
-    public DocumentSummary findById(long id) {
-        return db.queryForObject(SUMMARIES + " WHERE d.id = ?" + GROUP_BY_DOCUMENT, SUMMARY_ROW, id);
-    }
+    @Insert("insert into chunks(document_id, chunk_no, content) values(#{documentId}, #{number}, #{content})")
+    void insertChunk(@Param("documentId") long documentId,
+                     @Param("number") int number,
+                     @Param("content") String content);
 
-    public long insert(String name, long size) {
-        return GeneratedKeyInsert.execute(db, "INSERT INTO documents(name, size) VALUES (?, ?)", name, size);
-    }
+    /** 资料删除后，数据库外键会级联删除下属片段。 */
+    @Delete("delete from documents where id = #{id}")
+    boolean delete(@Param("id") long id);
 
-    public void insertChunk(long documentId, int number, String content) {
-        db.update("INSERT INTO chunks(document_id, chunk_no, content) VALUES (?, ?, ?)",
-                documentId, number, content);
-    }
+    @Select("""
+            select d.id, d.name, c.chunk_no, c.content
+            from chunks c join documents d on c.document_id = d.id
+            """)
+    @ConstructorArgs({
+            @Arg(column = "id", javaType = long.class),
+            @Arg(column = "name", javaType = String.class),
+            @Arg(column = "chunk_no", javaType = int.class),
+            @Arg(column = "content", javaType = String.class)
+    })
+    List<DocumentChunk> findAllChunks();
 
-    public boolean delete(long id) {
-        return db.update("DELETE FROM documents WHERE id = ?", id) > 0;
-    }
+    @Select("select count(*) from documents")
+    long countDocuments();
 
-    public List<DocumentChunk> findAllChunks() {
-        return db.query("""
-                SELECT d.id, d.name, c.chunk_no, c.content
-                FROM chunks c JOIN documents d ON c.document_id = d.id
-                """, (row, index) -> new DocumentChunk(
-                row.getLong("id"), row.getString("name"), row.getInt("chunk_no"), row.getString("content")));
-    }
-
-    public long countDocuments() {
-        return Objects.requireNonNull(db.queryForObject("SELECT COUNT(*) FROM documents", Long.class));
-    }
-
-    public long countChunks() {
-        return Objects.requireNonNull(db.queryForObject("SELECT COUNT(*) FROM chunks", Long.class));
-    }
+    @Select("select count(*) from chunks")
+    long countChunks();
 }

@@ -1,5 +1,6 @@
 package com.example.knowledge.mcp;
 
+import com.example.knowledge.service.impl.McpQuestionServiceimpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,7 +16,7 @@ class McpQuestionServiceTest {
 
     @Test
     void disabledDoesNotRequireServerJar() {
-        var service = new McpQuestionService(
+        var service = new McpQuestionServiceimpl(
                 new ObjectMapper(), false, directory.resolve("missing.jar").toString());
         var response = service.search("Redis");
         assertFalse(response.enabled());
@@ -25,7 +26,7 @@ class McpQuestionServiceTest {
 
     @Test
     void missingJarIsReportedWithoutBreakingApplication() {
-        var service = new McpQuestionService(
+        var service = new McpQuestionServiceimpl(
                 new ObjectMapper(), true, directory.resolve("missing.jar").toString());
         var response = service.search("Redis");
         assertTrue(response.enabled());

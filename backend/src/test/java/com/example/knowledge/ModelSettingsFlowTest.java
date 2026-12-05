@@ -1,7 +1,7 @@
 package com.example.knowledge;
 
 import com.example.knowledge.pojo.ModelSettingsRequest;
-import com.example.knowledge.service.ModelSettingsService;
+import com.example.knowledge.service.impl.ModelSettingsServiceimpl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
@@ -95,7 +95,7 @@ class ModelSettingsFlowTest {
                 assertFalse(stored.contains(key));
                 assertFalse(stored.contains(java.util.Base64.getEncoder().encodeToString(key.getBytes(StandardCharsets.UTF_8))));
             }
-            var reloaded = new ModelSettingsService(mapper, modelProvider, SETTINGS.toString(),
+            var reloaded = new ModelSettingsServiceimpl(mapper, modelProvider, SETTINGS.toString(),
                     "https://api.openai.com", "gpt-4o-mini", "unused");
             assertTrue(reloaded.view().hasApiKey());
             assertNotNull(reloaded.currentModel());
@@ -121,7 +121,7 @@ class ModelSettingsFlowTest {
             mvc.perform(put("/api/settings/model").header("Host", "localhost:8080")
                             .contentType(MediaType.APPLICATION_JSON).content(disabled))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.hasApiKey").value(false));
-            var reloadedDisabled = new ModelSettingsService(mapper, modelProvider, SETTINGS.toString(),
+            var reloadedDisabled = new ModelSettingsServiceimpl(mapper, modelProvider, SETTINGS.toString(),
                     "https://api.openai.com", "gpt-4o-mini", "unused");
             assertNull(reloadedDisabled.currentModel());
             assertFalse(reloadedDisabled.view().hasApiKey());

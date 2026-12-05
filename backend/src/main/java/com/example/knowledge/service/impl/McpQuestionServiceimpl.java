@@ -1,8 +1,8 @@
-package com.example.knowledge.mcp;
+package com.example.knowledge.service.impl;
 
 import com.example.knowledge.pojo.McpQuestion;
 import com.example.knowledge.pojo.McpQuestionResult;
-
+import com.example.knowledge.service.McpQuestionService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.modelcontextprotocol.client.McpClient;
@@ -25,8 +25,8 @@ import java.util.concurrent.Semaphore;
 
 /** Optional local demo: one read-only MCP subprocess per request. */
 @Service
-public class McpQuestionService {
-    private static final Logger LOG = LoggerFactory.getLogger(McpQuestionService.class);
+public class McpQuestionServiceimpl implements McpQuestionService {
+    private static final Logger LOG = LoggerFactory.getLogger(McpQuestionServiceimpl.class);
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     private final Semaphore slots = new Semaphore(2);
@@ -35,7 +35,7 @@ public class McpQuestionService {
     private final String jar;
 
     @Autowired
-    public McpQuestionService(
+    public McpQuestionServiceimpl(
             ObjectMapper mapper,
             @Value("${MCP_ENABLED:false}") boolean enabled,
             @Value("${MCP_SERVER_JAR:../interview-mcp-server/target/interview-mcp-server-1.0.0.jar}") String jar) {
@@ -44,6 +44,7 @@ public class McpQuestionService {
         this.jar = jar;
     }
 
+    @Override
     public McpQuestionResult search(String keyword) {
         if (!enabled) {
             return new McpQuestionResult(false, false, List.of(), "MCP 示例题服务未启用。可配置 MCP_ENABLED=true 后重启。");
